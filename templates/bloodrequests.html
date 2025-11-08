@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood in Need - Crimson Hope</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">Crimson Hope</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blood-bank">Blood Bank</a></li>
+                <li><a href="/donors">Donors</a></li>
+                <li><a href="/blood-requests" class="active">Blood in Need</a></li>
+                <li><a href="/donate-blood">Donate Blood</a></li>
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Blood in Need</h1>
+
+        <div class="filter-bar">
+            <form method="GET" action="/blood-requests" class="filter-form">
+                <select name="blood_group" onchange="this.form.submit()">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+" {{if eq .Filter "A+"}}selected{{end}}>A+</option>
+                    <option value="A-" {{if eq .Filter "A-"}}selected{{end}}>A-</option>
+                    <option value="B+" {{if eq .Filter "B+"}}selected{{end}}>B+</option>
+                    <option value="B-" {{if eq .Filter "B-"}}selected{{end}}>B-</option>
+                    <option value="AB+" {{if eq .Filter "AB+"}}selected{{end}}>AB+</option>
+                    <option value="AB-" {{if eq .Filter "AB-"}}selected{{end}}>AB-</option>
+                    <option value="O+" {{if eq .Filter "O+"}}selected{{end}}>O+</option>
+                    <option value="O-" {{if eq .Filter "O-"}}selected{{end}}>O-</option>
+                </select>
+            </form>
+            <a href="/new-request" class="btn btn-primary">Request Blood</a>
+        </div>
+
+        {{if .Requests}}
+        <div class="cards">
+            {{range .Requests}}
+            <div class="card request-card">
+                <div class="card-header">
+                    <span class="blood-group-badge urgent">{{.BloodGroup}}</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>Location:</strong> {{.Location}}</p>
+                    <p><strong>Needed By:</strong> {{.DateNeeded.Format "January 2, 2006"}}</p>
+                    <p><strong>Contact:</strong> {{.ContactNumber}}</p>
+                    <p class="text-muted">Posted: {{.CreatedAt.Format "Jan 2, 2006"}}</p>
+                </div>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <p class="empty-state">No active blood requests{{if .Filter}} for {{.Filter}}{{end}}.</p>
+        {{end}}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Crimson Hope. Saving lives, one donation at a time.</p>
+        </div>
+    </footer>
+</body>
+</html>

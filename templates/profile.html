@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Crimson Hope</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">Crimson Hope</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blood-bank">Blood Bank</a></li>
+                <li><a href="/donors">Donors</a></li>
+                <li><a href="/blood-requests">Blood in Need</a></li>
+                <li><a href="/donate-blood">Donate Blood</a></li>
+                <li><a href="/profile" class="active">Profile</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>My Profile</h1>
+
+        <section class="section">
+            <div class="profile-info">
+                <h2>Personal Information</h2>
+                <form method="POST" action="/profile/edit" class="form">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" value="{{.User.Name}}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" value="{{.User.Email}}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_number">Contact Number</label>
+                        <input type="tel" id="contact_number" name="contact_number" value="{{.User.ContactNumber}}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="blood_group">Blood Group</label>
+                        <select id="blood_group" name="blood_group" required>
+                            <option value="A+" {{if eq .User.BloodGroup "A+"}}selected{{end}}>A+</option>
+                            <option value="A-" {{if eq .User.BloodGroup "A-"}}selected{{end}}>A-</option>
+                            <option value="B+" {{if eq .User.BloodGroup "B+"}}selected{{end}}>B+</option>
+                            <option value="B-" {{if eq .User.BloodGroup "B-"}}selected{{end}}>B-</option>
+                            <option value="AB+" {{if eq .User.BloodGroup "AB+"}}selected{{end}}>AB+</option>
+                            <option value="AB-" {{if eq .User.BloodGroup "AB-"}}selected{{end}}>AB-</option>
+                            <option value="O+" {{if eq .User.BloodGroup "O+"}}selected{{end}}>O+</option>
+                            <option value="O-" {{if eq .User.BloodGroup "O-"}}selected{{end}}>O-</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Donation History</h2>
+            {{if .Donations}}
+            <div class="timeline">
+                {{range .Donations}}
+                <div class="timeline-item">
+                    <div class="timeline-date">{{.Date.Format "Jan 2, 2006"}}</div>
+                    <div class="timeline-content">
+                        <h3>{{.BloodBankName}}</h3>
+                        <p>{{.Location}}</p>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="empty-state">No donation history yet. Start donating blood to save lives!</p>
+            {{end}}
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Crimson Hope. Saving lives, one donation at a time.</p>
+        </div>
+    </footer>
+</body>
+</html>

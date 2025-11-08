@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donate Blood - Crimson Hope</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">Crimson Hope</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blood-bank">Blood Bank</a></li>
+                <li><a href="/donors">Donors</a></li>
+                <li><a href="/blood-requests">Blood in Need</a></li>
+                <li><a href="/donate-blood" class="active">Donate Blood</a></li>
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Donate Blood</h1>
+
+        {{if .Warning}}
+        <div class="alert alert-warning">
+            <strong>{{.Warning}}</strong>
+            <p>You can donate again after {{.EligibleDate}}.</p>
+        </div>
+        {{end}}
+
+        <section class="section">
+            <h2>Blood Banks Available for Donation</h2>
+            {{if .BloodBanks}}
+            <div class="cards">
+                {{range .BloodBanks}}
+                <div class="card">
+                    <div class="card-body">
+                        <h3>{{.Name}}</h3>
+                        <p><strong>Location:</strong> {{.Location}}</p>
+                        <p><strong>Contact:</strong> {{.ContactNumber}}</p>
+                        <p><strong>Hours:</strong> {{.OpenHours}}</p>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="empty-state">No blood banks available at the moment.</p>
+            {{end}}
+        </section>
+
+        <section class="section">
+            <h2>Record Your Donation</h2>
+            <div class="form-container">
+                <form method="POST" action="/record-donation" class="form">
+                    <div class="form-group">
+                        <label for="blood_bank_id">Blood Bank</label>
+                        <select id="blood_bank_id" name="blood_bank_id" required>
+                            <option value="">Select Blood Bank</option>
+                            {{range .BloodBanks}}
+                            <option value="{{.ID}}">{{.Name}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Donation Date</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Record Donation</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Crimson Hope. Saving lives, one donation at a time.</p>
+        </div>
+    </footer>
+</body>
+</html>

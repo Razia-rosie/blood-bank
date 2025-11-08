@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Blood - Crimson Hope</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="/">Crimson Hope</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/blood-bank">Blood Bank</a></li>
+                <li><a href="/donors">Donors</a></li>
+                <li><a href="/blood-requests">Blood in Need</a></li>
+                <li><a href="/donate-blood">Donate Blood</a></li>
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="form-container">
+            <h1>Request Blood</h1>
+
+            <form method="POST" action="/new-request" class="form">
+                <div class="form-group">
+                    <label for="blood_group">Blood Group Needed</label>
+                    <select id="blood_group" name="blood_group" required>
+                        <option value="">Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="Where is blood needed?" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="date_needed">Date Needed</label>
+                    <input type="date" id="date_needed" name="date_needed" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Submit Request</button>
+                <a href="/blood-requests" class="btn btn-secondary btn-block">Cancel</a>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Crimson Hope. Saving lives, one donation at a time.</p>
+        </div>
+    </footer>
+</body>
+</html>
