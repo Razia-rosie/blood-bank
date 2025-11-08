@@ -27,6 +27,12 @@
     <main class="container">
         <h1>Donate Blood</h1>
 
+        {{if .Error}}
+        <div class="alert alert-error">
+            <strong>Error:</strong> {{.Error}}
+        </div>
+        {{end}}
+
         {{if .Warning}}
         <div class="alert alert-warning">
             <strong>{{.Warning}}</strong>
@@ -70,7 +76,8 @@
 
                     <div class="form-group">
                         <label for="date">Donation Date</label>
-                        <input type="date" id="date" name="date" required>
+                        <input type="date" id="date" name="date" max="{{.Today}}" required>
+                        <small class="form-text">You cannot record a donation for a future date</small>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Record Donation</button>

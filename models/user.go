@@ -63,6 +63,12 @@ func UpdateUser(userID int, name, contactNumber, bloodGroup string) error {
 	return err
 }
 
+func UpdateUserWithPicture(userID int, name, contactNumber, bloodGroup, profilePicture string) error {
+	_, err := DB.Exec("UPDATE users SET name = ?, contact_number = ?, blood_group = ?, profile_picture = ? WHERE id = ?",
+		name, contactNumber, bloodGroup, profilePicture, userID)
+	return err
+}
+
 func VerifyPassword(hashedPassword, password string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
 	return err == nil

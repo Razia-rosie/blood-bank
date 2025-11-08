@@ -30,7 +30,21 @@
         <section class="section">
             <div class="profile-info">
                 <h2>Personal Information</h2>
-                <form method="POST" action="/profile/edit" class="form">
+                
+                <div class="profile-picture-section">
+                    {{if .User.ProfilePicture}}
+                    <img src="{{.User.ProfilePicture}}" alt="Profile Picture" class="profile-picture-large">
+                    {{else}}
+                    <div class="profile-picture-placeholder-large">{{index .User.Name 0}}</div>
+                    {{end}}
+                </div>
+
+                <form method="POST" action="/profile/edit" class="form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="profile_picture">Profile Picture</label>
+                        <input type="file" id="profile_picture" name="profile_picture" accept="image/*">
+                        <small class="form-text">Upload a profile picture (optional)</small>
+                    </div>
                     <div class="form-group">
                         <label for="name">Name</label>
                         <input type="text" id="name" name="name" value="{{.User.Name}}" required>

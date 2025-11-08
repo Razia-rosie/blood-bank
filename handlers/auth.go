@@ -2,7 +2,11 @@ package handlers
 
 import (
 	"blood-bank/models"
+	"fmt"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/gorilla/sessions"
@@ -139,11 +143,52 @@ func EditProfileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Parse multipart form for file upload (max 10MB)
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		http.Error(w, "Failed to parse form", http.StatusBadRequest)
+		return
+	}
+
 	name := r.FormValue("name")
 	contactNumber := r.FormValue("contact_number")
 	bloodGroup := r.FormValue("blood_group")
 
-	err := models.UpdateUser(userID, name, contactNumber, bloodGroup)
+	// Handle profile picture upload
+	file, header, err := r.FormFile("profile_picture")
+	if err == nil {
+		// File was uploaded
+		defer file.Close()
+
+		// Create uploads directory if it doesn't exist
+		os.MkdirAll("./static/uploads", os.ModePerm)
+
+		// Generate unique filename
+		ext := filepath.Ext(header.Filename)
+		filename := fmt.Sprintf("%d_%d%s", userID, time.Now().Unix(), ext)
+		filepath := filepath.Join("./static/uploads", filename)
+
+		// Save file
+		dst, err := os.Create(filepath)
+		if err != nil {
+			http.Error(w, "Failed to save file", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+
+		if _, err := io.Copy(dst, file); err != nil {
+			http.Error(w, "Failed to save file", http.StatusInternalServerError)
+			return
+		}
+
+		// Update user with profile picture
+		profilePicURL := "/static/uploads/" + filename
+		err = models.UpdateUserWithPicture(userID, name, contactNumber, bloodGroup, profilePicURL)
+	} else {
+		// No file uploaded, update without picture
+		err = models.UpdateUser(userID, name, contactNumber, bloodGroup)
+	}
+
 	if err != nil {
 		http.Error(w, "Failed to update profile", http.StatusInternalServerError)
 		return
@@ -170,6 +215,32 @@ func RecordDonationHandler(w http.ResponseWriter, r *http.Request) {
 	date, err := time.Parse("2006-01-02", dateStr)
 	if err != nil {
 		http.Error(w, "Invalid date format", http.StatusBadRequest)
+		return
+	}
+
+	// Validate that donation date is not in the future
+	if date.After(time.Now()) {
+		user, _ := models.GetUserByID(userID)
+		bloodBanks, _ := models.GetAllBloodBanks()
+		lastDonation, _ := models.GetLastDonation(userID)
+		
+		var warning string
+		var eligibleDate string
+		if lastDonation != nil {
+			threeMonthsAfter := lastDonation.Date.AddDate(0, 3, 0)
+			if threeMonthsAfter.After(time.Now()) {
+				warning = "You have already donated blood recently."
+				eligibleDate = threeMonthsAfter.Format("January 2, 2006")
+			}
+		}
+
+		RenderTemplate(w, "donateblood", map[string]interface{}{
+			"User":         user,
+			"BloodBanks":   bloodBanks,
+			"Warning":      warning,
+			"EligibleDate": eligibleDate,
+			"Error":        "Donation date cannot be in the future. Please select today's date or an earlier date.",
+		})
 		return
 	}
 

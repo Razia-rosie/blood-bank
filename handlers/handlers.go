@@ -151,10 +151,14 @@ func DonateBloodHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Get today's date in YYYY-MM-DD format for the max attribute
+	today := models.Now().Format("2006-01-02")
+
 	RenderTemplate(w, "donateblood", map[string]interface{}{
 		"User":         user,
 		"BloodBanks":   bloodBanks,
 		"Warning":      warning,
 		"EligibleDate": eligibleDate,
+		"Today":        today,
 	})
 }
